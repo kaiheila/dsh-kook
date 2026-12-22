@@ -6,7 +6,7 @@
 
 让本地 DeepSeek Harness 与 KOOK 双向对话的 Host 插件。接收消息使用 KOOK **WebSocket** 模式，发送回复使用 KOOK HTTP API；无需公网地址、Webhook 或开放入站端口。
 
-基于 KOOK 官方 SDK [@kookapp/js-sdk](https://github.com/kaiheila/js-bot) **0.1.4**。DSH 接口沿用 0.3.3 对本机 **DSH 0.2.2-rc.3** 安装包的核对，包清单限制为该版本；其他 DSH 版本需要重新核对接口后调整版本范围。Node.js 24.9+，建议使用 DSH 自带运行时。
+基于 KOOK 官方 SDK [@kookapp/js-sdk](https://github.com/kaiheila/js-bot) **0.1.4**。插件清单声明支持 **DSH 0.2.2-rc.3**、**0.2.2-rc.5** 和 **0.3.0-rc.2**。其他 DSH 版本需核对接口后再调整版本范围。Node.js 24.9+，建议使用 DSH 自带运行时。
 
 0.3.4 将通信层迁移到官方 SDK：使用公开的连接、事件及 REST 接口，由 SDK 管理心跳、消息序号和断线恢复；卸载时销毁客户端并取消待发送请求。Token、配置字段和会话路由存储格式不变。
 
@@ -136,6 +136,8 @@ ID 必须加引号，如 `['1234567890']`。显式 YAML 配置覆盖对应环境
 
 
 ## 会话可见性与故障定位
+
+升级 DSH 后，先在插件页确认组件正在运行。配置页优先调用 `remote.models.catalog()` 获取模型列表，旧版 DSH 缺少该接口时调用 `remote.session.modelCatalog()`。选择“跟随 DSH 默认”时，插件从主机读取当前模型，不依赖配置页的下拉列表。
 
 0.3.2 修复了旧版直接调用 Agent 时遗漏用户消息 `id` 和 `role` 的问题。旧版连续发送消息时，前一条尚在 pending 队列，下一条可能因 `undefined` ID 冲突而被拒绝。空字符串 Agent 预设现在正确回退到 DSH 默认预设。
 

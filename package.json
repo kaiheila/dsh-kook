@@ -11,10 +11,10 @@
   "main": "./src/index.js",
   "exports": { ".": "./src/index.js", "./client": "./src/client.js", "./package.json": "./package.json", "./cordis.patch.yml": "./cordis.patch.yml" },
   "files": ["src", "client", "scripts/build-client.mjs", "cordis.patch.yml", "README.md", "LICENSE", "examples"],
-  "engines": { "node": ">=24.9", "dsh": "0.2.2-rc.3" },
+  "engines": { "node": ">=24.9", "dsh": "0.2.2-rc.3 || 0.2.2-rc.5 || 0.3.0-rc.2" },
   "dsh": { "bundle": { "patch": "./cordis.patch.yml" }, "client": { "inject": ["@deepseek-ai/dsh-client-ui-settings", "@deepseek-ai/dsh-client-ui-plugin-manager", "@deepseek-ai/dsh-client-ui-workspace"], "platform": "web" } },
   "scripts": { "build": "node scripts/build-client.mjs", "test": "node --test --test-isolation=none test/*.test.js", "check": "node --check src/index.js && node --check src/bridge.js && node --check src/transport.js && node --check src/client.js" },
   "dependencies": { "@kookapp/js-sdk": "0.1.4" },
-  "peerDependencies": { "@deepseek-ai/cordis": "~4.1.0", "@deepseek-ai/schemastery": "~3.19.0" },
+  "peerDependencies": { "@deepseek-ai/cordis": "~4.1.0 || ~4.2.0", "@deepseek-ai/schemastery": "~3.19.0 || ~3.20.0" },
   "devDependencies": { "@deepseek-ai/cordis": "~4.1.0", "@deepseek-ai/schemastery": "~3.19.0", "ws": "^8.18.3" }
 }
