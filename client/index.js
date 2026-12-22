@@ -46,7 +46,7 @@ function parseDraft(draft) {
   return { ...value, knowledgeText: draft.knowledgeText, knowledgeName: draft.knowledgeName };
 }
 const inputStyle = { display: 'block', width: '100%', boxSizing: 'border-box', padding: '8px 10px', border: '1px solid var(--border-color, #8886)', borderRadius: 6, background: 'transparent', color: 'inherit', font: 'inherit' };
-function KookSettings({ form, mirror, remote, workspace }) {
+function KookSettings({ form, mirror, remote, workspace, loadModelCatalog }) {
   const mirrorSubscribe = useCallback(listener => mirror.subscribe(listener), [mirror]);
   const mirrorSnapshot = useCallback(() => mirror.getSnapshot(), [mirror]);
   const described = useSyncExternalStore(mirrorSubscribe, mirrorSnapshot, mirrorSnapshot);
@@ -68,13 +68,16 @@ function KookSettings({ form, mirror, remote, workspace }) {
   const update = (key, value) => { setDraft(previous => ({ ...previous, [key]: value })); setDirty(true); setNotice(''); };
   async function loadOptions() {
     setCatalog(previous => ({ ...previous, loading: true }));
-    const [models, presets] = await Promise.allSettled([Promise.resolve().then(() => remote.session.modelCatalog()), Promise.resolve().then(() => remote.agentPresets?.list())]);
+    const [models, presets] = await Promise.allSettled([
+      Promise.resolve().then(loadModelCatalog),
+      Promise.resolve().then(() => remote.agentPresets?.list()),
+    ]);
     const modelOk = models.status === 'fulfilled' && models.value?.ok;
     const presetOk = presets.status === 'fulfilled' && presets.value?.ok;
     setCatalog({ loading: false, groups: modelOk ? models.value.value.groups : [], presets: presetOk ? presets.value.value.presets : [],
       modelError: !modelOk || !!models.value?.value?.failures?.length, presetError: !presetOk });
   }
-  useEffect(() => { void loadOptions(); }, [remote]);
+  useEffect(() => { void loadOptions(); }, [remote, loadModelCatalog]);
   async function browse(key, path) {
     setBrowser({ key, loading: true, listing: null });
     try {
@@ -225,8 +228,17 @@ function KookSettings({ form, mirror, remote, workspace }) {
 }
 exports.inject = ['slots', 'configForms', 'remote', 'remote.session', 'remote.agentPresets', 'uiWorkspace'];
 exports.apply = function apply(ctx) {
+  // DSH 0.2 lacks remote.models. Only fall back when the new RPC is absent.
+  const loadModelCatalog = () => {
+    const models = ctx.get('remote.models');
+    if (typeof models?.catalog === 'function') return models.catalog();
+    return ctx.remote.session.modelCatalog();
+  };
   ctx.slots.inject('plugins.bundle.config', () => ctx.slots.register({
     name: 'plugins.bundle.config', key: 'dsh-kook',
-    inject: () => ({ form: ctx.configForms.get('kook'), mirror: ctx.configForms.describe(), remote: ctx.remote, workspace: ctx.uiWorkspace }),
+    inject: () => ({
+      form: ctx.configForms.get('kook'), mirror: ctx.configForms.describe(),
+      remote: ctx.remote, workspace: ctx.uiWorkspace, loadModelCatalog,
+    }),
   }, KookSettings));
 };
